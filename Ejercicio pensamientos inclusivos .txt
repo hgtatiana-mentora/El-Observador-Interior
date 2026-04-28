@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Observador — Ejercicio de Pensamientos Intrusivos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+–bg: #0f0e11;
+–surface: #16141a;
+–card: #1e1b24;
+–border: #2e2a38;
+–accent: #c084fc;
+–accent2: #f0abfc;
+–warm: #fbbf24;
+–text: #e8e4f0;
+–muted: #7c7590;
+–danger: #f87171;
+–safe: #6ee7b7;
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Background ambient */
+body::before {
+content: ‘’;
+position: fixed;
+top: -30%;
+left: -20%;
+width: 60%;
+height: 60%;
+background: radial-gradient(ellipse, rgba(192,132,252,0.08) 0%, transparent 70%);
+pointer-events: none;
+z-index: 0;
+}
+body::after {
+content: ‘’;
+position: fixed;
+bottom: -20%;
+right: -10%;
+width: 50%;
+height: 50%;
+background: radial-gradient(ellipse, rgba(251,191,36,0.05) 0%, transparent 70%);
+pointer-events: none;
+z-index: 0;
+}
+
+.container {
+max-width: 680px;
+margin: 0 auto;
+padding: 40px 24px 80px;
+position: relative;
+z-index: 1;
+}
+
+/* HEADER */
+.header {
+text-align: center;
+margin-bottom: 48px;
+animation: fadeDown 0.8s ease both;
+}
+.header .eyebrow {
+font-size: 11px;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 12px;
+font-weight: 500;
+}
+.header h1 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: clamp(2.4rem, 6vw, 3.6rem);
+font-weight: 300;
+line-height: 1.15;
+color: var(–text);
+margin-bottom: 16px;
+}
+.header h1 em {
+color: var(–accent2);
+font-style: italic;
+}
+.header p {
+font-size: 15px;
+color: var(–muted);
+line-height: 1.7;
+max-width: 460px;
+margin: 0 auto;
+}
+
+/* PROGRESS BAR */
+.progress-wrap {
+margin-bottom: 40px;
+animation: fadeUp 0.8s 0.2s ease both;
+}
+.progress-labels {
+display: flex;
+justify-content: space-between;
+margin-bottom: 8px;
+}
+.progress-labels span {
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 1px;
+text-transform: uppercase;
+}
+.progress-track {
+height: 3px;
+background: var(–border);
+border-radius: 99px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–accent), var(–accent2));
+border-radius: 99px;
+transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+width: 0%;
+}
+
+/* STEP DOTS */
+.step-dots {
+display: flex;
+justify-content: center;
+gap: 10px;
+margin-bottom: 40px;
+}
+.dot {
+width: 8px; height: 8px;
+border-radius: 50%;
+background: var(–border);
+transition: all 0.3s ease;
+}
+.dot.active { background: var(–accent); transform: scale(1.3); }
+.dot.done { background: var(–safe); }
+
+/* CARDS */
+.step-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 36px 32px;
+margin-bottom: 20px;
+display: none;
+animation: fadeUp 0.5s ease both;
+}
+.step-card.active { display: block; }
+
+.step-number {
+font-size: 11px;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 10px;
+font-weight: 500;
+}
+.step-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 1.9rem;
+font-weight: 300;
+line-height: 1.2;
+margin-bottom: 14px;
+color: var(–text);
+}
+.step-desc {
+font-size: 14.5px;
+color: var(–muted);
+line-height: 1.75;
+margin-bottom: 28px;
+}
+.step-desc strong { color: var(–text); font-weight: 500; }
+
+/* QUOTE BLOCK */
+.quote-block {
+border-left: 2px solid var(–accent);
+padding: 12px 18px;
+margin: 20px 0 28px;
+background: rgba(192,132,252,0.06);
+border-radius: 0 12px 12px 0;
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 1.2rem;
+font-style: italic;
+color: var(–accent2);
+line-height: 1.6;
+}
+
+/* TEXTAREA */
+.field-label {
+font-size: 12px;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 8px;
+display: block;
+font-weight: 500;
+}
+textarea, input[type=“text”] {
+width: 100%;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 14px 16px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+line-height: 1.65;
+resize: none;
+transition: border-color 0.2s;
+margin-bottom: 20px;
+}
+textarea:focus, input[type=“text”]:focus {
+outline: none;
+border-color: var(–accent);
+}
+textarea::placeholder, input::placeholder { color: var(–muted); }
+
+/* EMOTION METER */
+.meter-wrap { margin-bottom: 28px; }
+.meter-label {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 10px;
+}
+.meter-value {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 2rem;
+color: var(–accent2);
+font-weight: 300;
+}
+input[type=range] {
+-webkit-appearance: none;
+width: 100%;
+height: 5px;
+background: var(–border);
+border-radius: 99px;
+outline: none;
+margin-bottom: 8px;
+cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+-webkit-appearance: none;
+width: 22px; height: 22px;
+border-radius: 50%;
+background: var(–accent);
+box-shadow: 0 0 12px rgba(192,132,252,0.5);
+cursor: pointer;
+transition: transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
+.meter-ends {
+display: flex;
+justify-content: space-between;
+font-size: 11px;
+color: var(–muted);
+}
+
+/* CHIPS / OPTIONS */
+.chip-grid {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-bottom: 24px;
+}
+.chip {
+padding: 8px 16px;
+border: 1px solid var(–border);
+border-radius: 99px;
+font-size: 13px;
+cursor: pointer;
+transition: all 0.2s;
+background: transparent;
+color: var(–muted);
+font-family: ‘DM Sans’, sans-serif;
+user-select: none;
+}
+.chip:hover { border-color: var(–accent); color: var(–accent); }
+.chip.selected { background: rgba(192,132,252,0.15); border-color: var(–accent); color: var(–accent2); }
+
+/* BREATHING EXERCISE */
+.breath-circle-wrap {
+display: flex;
+flex-direction: column;
+align-items: center;
+margin: 20px 0 28px;
+}
+.breath-circle {
+width: 120px; height: 120px;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(192,132,252,0.25) 0%, rgba(192,132,252,0.05) 100%);
+border: 1.5px solid rgba(192,132,252,0.4);
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 1rem;
+color: var(–accent2);
+margin-bottom: 16px;
+transition: transform 0.05s;
+}
+.breath-circle.inhale { animation: expand 4s ease-in-out forwards; }
+.breath-circle.hold { animation: none; transform: scale(1.35); }
+.breath-circle.exhale { animation: shrink 6s ease-in-out forwards; }
+
+.breath-btn {
+background: transparent;
+border: 1px solid var(–accent);
+color: var(–accent);
+padding: 10px 28px;
+border-radius: 99px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+cursor: pointer;
+letter-spacing: 1px;
+text-transform: uppercase;
+transition: all 0.2s;
+}
+.breath-btn:hover { background: rgba(192,132,252,0.1); }
+.breath-status {
+font-size: 13px;
+color: var(–muted);
+margin-top: 10px;
+min-height: 20px;
+text-align: center;
+}
+
+/* BUTTONS */
+.btn-primary {
+background: linear-gradient(135deg, var(–accent), #a855f7);
+color: white;
+border: none;
+padding: 14px 32px;
+border-radius: 99px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+font-weight: 500;
+cursor: pointer;
+letter-spacing: 0.5px;
+transition: all 0.25s;
+box-shadow: 0 4px 20px rgba(192,132,252,0.3);
+width: 100%;
+}
+.btn-primary:hover {
+transform: translateY(-1px);
+box-shadow: 0 6px 28px rgba(192,132,252,0.45);
+}
+.btn-primary:disabled {
+opacity: 0.4;
+cursor: not-allowed;
+transform: none;
+}
+.btn-secondary {
+background: transparent;
+color: var(–muted);
+border: 1px solid var(–border);
+padding: 12px 24px;
+border-radius: 99px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+cursor: pointer;
+transition: all 0.2s;
+margin-right: 10px;
+}
+.btn-secondary:hover { border-color: var(–muted); color: var(–text); }
+
+.btn-row {
+display: flex;
+gap: 10px;
+align-items: center;
+margin-top: 8px;
+}
+.btn-row .btn-primary { flex: 1; }
+
+/* REFRAME CARDS */
+.reframe-options {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-bottom: 24px;
+}
+.reframe-card {
+border: 1px solid var(–border);
+border-radius: 14px;
+padding: 16px 20px;
+cursor: pointer;
+transition: all 0.25s;
+position: relative;
+overflow: hidden;
+}
+.reframe-card::before {
+content: ‘’;
+position: absolute;
+left: 0; top: 0; bottom: 0;
+width: 3px;
+background: var(–accent);
+transform: scaleY(0);
+transition: transform 0.25s;
+transform-origin: bottom;
+}
+.reframe-card:hover { border-color: var(–border); background: rgba(255,255,255,0.03); }
+.reframe-card:hover::before { transform: scaleY(1); }
+.reframe-card.chosen { border-color: var(–safe); background: rgba(110,231,183,0.07); }
+.reframe-card.chosen::before { transform: scaleY(1); background: var(–safe); }
+.reframe-card .rc-label {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 2px;
+color: var(–muted);
+margin-bottom: 4px;
+font-weight: 500;
+}
+.reframe-card .rc-text {
+font-size: 14.5px;
+color: var(–text);
+line-height: 1.6;
+}
+
+/* COMMITMENT */
+.commitment-box {
+border: 1px solid var(–warm);
+border-radius: 16px;
+padding: 24px;
+background: rgba(251,191,36,0.05);
+margin-bottom: 24px;
+text-align: center;
+}
+.commitment-box .cb-icon { font-size: 2rem; margin-bottom: 8px; }
+.commitment-box .cb-text {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 1.3rem;
+font-style: italic;
+color: var(–warm);
+line-height: 1.5;
+}
+
+/* FINAL SCREEN */
+.final-screen {
+text-align: center;
+padding: 20px 0;
+}
+.final-glow {
+width: 100px; height: 100px;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(110,231,183,0.3) 0%, transparent 70%);
+margin: 0 auto 24px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 2.5rem;
+animation: pulse 2s ease infinite;
+}
+.final-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 2.2rem;
+font-weight: 300;
+margin-bottom: 12px;
+color: var(–safe);
+}
+.final-desc {
+font-size: 15px;
+color: var(–muted);
+line-height: 1.7;
+max-width: 400px;
+margin: 0 auto 32px;
+}
+.summary-items {
+text-align: left;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 24px;
+margin-bottom: 28px;
+}
+.summary-item {
+margin-bottom: 18px;
+padding-bottom: 18px;
+border-bottom: 1px solid var(–border);
+}
+.summary-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.si-label {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 2px;
+color: var(–accent);
+margin-bottom: 4px;
+}
+.si-value {
+font-size: 14px;
+color: var(–text);
+line-height: 1.6;
+font-style: italic;
+}
+
+/* DANGER SIGNAL */
+.alert-bar {
+background: rgba(248,113,113,0.1);
+border: 1px solid rgba(248,113,113,0.3);
+border-radius: 12px;
+padding: 14px 18px;
+font-size: 13px;
+color: var(–danger);
+margin-bottom: 20px;
+display: none;
+align-items: flex-start;
+gap: 10px;
+line-height: 1.6;
+}
+.alert-bar.show { display: flex; }
+
+/* ANIMATIONS */
+@keyframes fadeDown {
+from { opacity: 0; transform: translateY(-20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes expand {
+from { transform: scale(1); }
+to { transform: scale(1.35); }
+}
+@keyframes shrink {
+from { transform: scale(1.35); }
+to { transform: scale(1); }
+}
+@keyframes pulse {
+0%, 100% { box-shadow: 0 0 20px rgba(110,231,183,0.3); }
+50% { box-shadow: 0 0 40px rgba(110,231,183,0.6); }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+.step-card { padding: 24px 20px; }
+.container { padding: 28px 16px 60px; }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+
+  <div class="header">
+    <div class="eyebrow">Ejercicio guiado</div>
+    <h1>El <em>Observador</em><br>Interior</h1>
+    <p>Cuando el pensamiento te arrastra hacia algo que te hace daño, hay una parte de ti que puede ver, pausar y elegir diferente.</p>
+  </div>
+
+  <!-- PROGRESS -->
+
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span>Progreso</span>
+      <span id="step-counter">Paso 1 de 6</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- DOTS -->
+
+  <div class="step-dots" id="step-dots"></div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PASO 1 — NOMBRAR EL PENSAMIENTO -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card active" id="step-1">
+    <div class="step-number">Paso 1 • Reconocer</div>
+    <div class="step-title">Dale un nombre<br>al pensamiento</div>
+    <div class="step-desc">
+      Antes de poder soltarlo, necesitas verlo. <strong>No eres el pensamiento.</strong> Eres quien lo observa.<br><br>
+      Escribe exactamente qué está diciendo ese pensamiento ahora mismo. Sin filtro.
+    </div>
+    <label class="field-label">El pensamiento dice...</label>
+    <textarea id="thought-text" rows="4" placeholder="Ej: «Necesito escribirle. Solo para saber cómo está. No va a pasar nada...»"></textarea>
+
+```
+<div class="step-desc" style="margin-bottom:16px;">
+  ¿Qué tan fuerte sientes la urgencia de actuar en este momento?
+</div>
+<div class="meter-wrap">
+  <div class="meter-label">
+    <span class="field-label" style="margin:0">Urgencia</span>
+    <span class="meter-value" id="urgency-val">5</span>
+  </div>
+  <input type="range" id="urgency-range" min="1" max="10" value="5"
+    oninput="document.getElementById('urgency-val').textContent=this.value; updateAlert(this.value)">
+  <div class="meter-ends"><span>Manejable</span><span>Muy intensa</span></div>
+</div>
+
+<div class="alert-bar" id="alert-bar">
+  ⚠️ Urgencia muy alta — eso significa que el ejercicio que viene es especialmente importante. Vas a poder con esto. Continúa.
+</div>
+
+<button class="btn-primary" onclick="goTo(2)" id="btn1">Continuar →</button>
+```
+
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PASO 2 — DEFUSIÓN COGNITIVA    -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card" id="step-2">
+    <div class="step-number">Paso 2 • Separarse</div>
+    <div class="step-title">Tú no eres<br>ese pensamiento</div>
+    <div class="step-desc">
+      Tu mente lo presenta como una <strong>verdad urgente</strong>. No lo es. Es solo una señal — como un aviso en una pantalla. Puedes verlo sin obedecerlo.
+    </div>
+
+```
+<div class="quote-block">
+  "Estoy notando que mi mente tiene el pensamiento de que <span id="thought-echo">...</span>"
+</div>
+
+<div class="step-desc">
+  Ahora lee esa frase en voz alta o en tu cabeza, tres veces.<br><br>
+  ¿Qué diferencia sientes cuando lo dices así?
+</div>
+
+<label class="field-label">Lo que noto al verlo desde afuera...</label>
+<textarea id="defusion-text" rows="3" placeholder="Ej: «Me doy cuenta de que es solo un impulso, no una necesidad real...»"></textarea>
+
+<div class="btn-row">
+  <button class="btn-secondary" onclick="goTo(1)">← Atrás</button>
+  <button class="btn-primary" onclick="goTo(3)">Continuar →</button>
+</div>
+```
+
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PASO 3 — REGULACIÓN EMOCIONAL  -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card" id="step-3">
+    <div class="step-number">Paso 3 • Respirar</div>
+    <div class="step-title">Primero el<br>cuerpo</div>
+    <div class="step-desc">
+      La urgencia vive en el cuerpo antes de llegar a la mente. <strong>Tres ciclos de respiración</strong> bajan la intensidad de la señal.
+    </div>
+
+```
+<div class="breath-circle-wrap">
+  <div class="breath-circle" id="breath-circle">Listo</div>
+  <button class="breath-btn" id="breath-btn" onclick="startBreath()">Iniciar respiración</button>
+  <div class="breath-status" id="breath-status">Presiona para comenzar</div>
+</div>
+
+<div class="step-desc">
+  ¿Qué emoción está debajo de ese pensamiento? Elige las que sientas.
+</div>
+
+<div class="chip-grid" id="emotion-chips">
+  <div class="chip" onclick="toggleChip(this)">Soledad</div>
+  <div class="chip" onclick="toggleChip(this)">Miedo</div>
+  <div class="chip" onclick="toggleChip(this)">Nostalgia</div>
+  <div class="chip" onclick="toggleChip(this)">Ansiedad</div>
+  <div class="chip" onclick="toggleChip(this)">Vacío</div>
+  <div class="chip" onclick="toggleChip(this)">Añoranza</div>
+  <div class="chip" onclick="toggleChip(this)">Confusión</div>
+  <div class="chip" onclick="toggleChip(this)">Tristeza</div>
+  <div class="chip" onclick="toggleChip(this)">Esperanza falsa</div>
+  <div class="chip" onclick="toggleChip(this)">Otro</div>
+</div>
+
+<div class="btn-row">
+  <button class="btn-secondary" onclick="goTo(2)">← Atrás</button>
+  <button class="btn-primary" onclick="goTo(4)">Continuar →</button>
+</div>
+```
+
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PASO 4 — LA VERDAD QUE OLVIDO  -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card" id="step-4">
+    <div class="step-number">Paso 4 • Recordar</div>
+    <div class="step-title">Lo que sé<br>cuando estoy bien</div>
+    <div class="step-desc">
+      Cuando el pensamiento tiene fuerza, borra la memoria. Te hace creer que esta vez será diferente.<br><br>
+      <strong>¿Qué sabe la versión más serena de ti</strong> sobre esta relación o patrón?
+    </div>
+
+```
+<label class="field-label">La verdad que no puedo olvidar es...</label>
+<textarea id="truth-text" rows="4" placeholder="Ej: «Cada vez que caigo, termino peor de lo que empecé. Eso no ha cambiado.»"></textarea>
+
+<div class="step-desc" style="margin-top: 8px;">
+  Elige el reencuadre que más resuena contigo ahora:
+</div>
+
+<div class="reframe-options" id="reframe-options">
+  <div class="reframe-card" onclick="chooseReframe(this, 'Ceder ahora no calma el dolor — lo pospone y lo amplifica.')">
+    <div class="rc-label">Perspectiva 1</div>
+    <div class="rc-text">Ceder ahora no calma el dolor — lo pospone y lo amplifica.</div>
+  </div>
+  <div class="reframe-card" onclick="chooseReframe(this, 'Merezco algo que no me deje sintiéndome así.')">
+    <div class="rc-label">Perspectiva 2</div>
+    <div class="rc-text">Merezco algo que no me deje sintiéndome así.</div>
+  </div>
+  <div class="reframe-card" onclick="chooseReframe(this, 'Este impulso es información, no una orden. Puedo escucharlo sin seguirlo.')">
+    <div class="rc-label">Perspectiva 3</div>
+    <div class="rc-text">Este impulso es información, no una orden. Puedo escucharlo sin seguirlo.</div>
+  </div>
+  <div class="reframe-card" onclick="chooseReframe(this, 'Cada vez que elijo diferente, me vuelvo más libre.')">
+    <div class="rc-label">Perspectiva 4</div>
+    <div class="rc-text">Cada vez que elijo diferente, me vuelvo más libre.</div>
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="btn-secondary" onclick="goTo(3)">← Atrás</button>
+  <button class="btn-primary" onclick="goTo(5)" id="btn4" disabled>Continuar →</button>
+</div>
+```
+
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PASO 5 — ACCIÓN ALTERNATIVA    -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card" id="step-5">
+    <div class="step-number">Paso 5 • Elegir</div>
+    <div class="step-title">¿Qué hago<br>en su lugar?</div>
+    <div class="step-desc">
+      No se trata solo de resistir — sino de <strong>redirigir la energía</strong> hacia algo que sí te nutre. El comportamiento necesita un destino.
+    </div>
+
+```
+<div class="step-desc">Elige una acción concreta para los próximos 10 minutos:</div>
+
+<div class="chip-grid" id="action-chips">
+  <div class="chip" onclick="toggleActionChip(this)">Salir a caminar</div>
+  <div class="chip" onclick="toggleActionChip(this)">Llamar a alguien de confianza</div>
+  <div class="chip" onclick="toggleActionChip(this)">Escribir en mi diario</div>
+  <div class="chip" onclick="toggleActionChip(this)">Música que me eleva</div>
+  <div class="chip" onclick="toggleActionChip(this)">Ejercicio físico</div>
+  <div class="chip" onclick="toggleActionChip(this)">Ducha de agua fría</div>
+  <div class="chip" onclick="toggleActionChip(this)">Ver algo gracioso</div>
+  <div class="chip" onclick="toggleActionChip(this)">Cocinar algo</div>
+  <div class="chip" onclick="toggleActionChip(this)">Meditar</div>
+  <div class="chip" onclick="toggleActionChip(this)">Leer</div>
+</div>
+
+<label class="field-label">O escribe tu propia acción</label>
+<input type="text" id="action-custom" placeholder="Ej: «Voy a armar ese rompecabezas que tengo pendiente»">
+
+<div class="btn-row">
+  <button class="btn-secondary" onclick="goTo(4)">← Atrás</button>
+  <button class="btn-primary" onclick="goTo(6)">Continuar →</button>
+</div>
+```
+
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PASO 6 — COMPROMISO            -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card" id="step-6">
+    <div class="step-number">Paso 6 • Compromiso</div>
+    <div class="step-title">Tu contrato<br>contigo mismo/a</div>
+
+```
+<div class="commitment-box">
+  <div class="cb-icon">✦</div>
+  <div class="cb-text" id="commitment-text">
+    Hoy elijo no seguir ese pensamiento.<br>
+    En su lugar, voy a <span id="chosen-action">___</span>.<br>
+    Porque me lo merezco.
+  </div>
+</div>
+
+<div class="step-desc">
+  ¿Con qué nivel de compromiso firmas esto hoy?
+</div>
+<div class="meter-wrap">
+  <div class="meter-label">
+    <span class="field-label" style="margin:0">Compromiso</span>
+    <span class="meter-value" id="commit-val">7</span>
+  </div>
+  <input type="range" id="commit-range" min="1" max="10" value="7"
+    oninput="document.getElementById('commit-val').textContent=this.value">
+  <div class="meter-ends"><span>Aún inseguro/a</span><span>Totalmente</span></div>
+</div>
+
+<div class="step-desc">
+  Un recordatorio amable: si el compromiso es bajo, no hay juicio. <strong>Volver a hacer este ejercicio cuenta como elegirte.</strong>
+</div>
+
+<div class="btn-row">
+  <button class="btn-secondary" onclick="goTo(5)">← Atrás</button>
+  <button class="btn-primary" onclick="showFinal()">Finalizar ✦</button>
+</div>
+```
+
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+
+  <!-- PANTALLA FINAL                 -->
+
+  <!-- ═══════════════════════════════ -->
+
+  <div class="step-card" id="step-final">
+    <div class="final-screen">
+      <div class="final-glow">✦</div>
+      <div class="final-title">Lo lograste.</div>
+      <div class="final-desc">Completaste el ejercicio. Eso ya es una elección a favor de ti.</div>
+
+```
+  <div class="summary-items" id="summary-items"></div>
+
+  <button class="btn-primary" onclick="restart()" style="margin-bottom:12px">Volver a empezar</button>
+  <div style="font-size:13px; color:var(--muted); margin-top:8px;">Puedes hacer este ejercicio cada vez que sientas la urgencia.</div>
+</div>
+```
+
+  </div>
+
+</div>
+
+<script>
+  const TOTAL_STEPS = 6;
+  let currentStep = 1;
+  let selectedReframe = '';
+  let selectedActions = [];
+  let breathCycle = 0;
+  let breathTimer = null;
+
+  // Init dots
+  function initDots() {
+    const wrap = document.getElementById('step-dots');
+    wrap.innerHTML = '';
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 1 ? ' active' : '');
+      d.id = 'dot-' + i;
+      wrap.appendChild(d);
+    }
+  }
+  initDots();
+
+  function updateProgress(step) {
+    const pct = ((step - 1) / TOTAL_STEPS) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('step-counter').textContent = `Paso ${step} de ${TOTAL_STEPS}`;
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      const d = document.getElementById('dot-' + i);
+      d.className = 'dot' + (i < step ? ' done' : '') + (i === step ? ' active' : '');
+    }
+  }
+
+  function goTo(step) {
+    // Step 2 — populate echo
+    if (step === 2) {
+      const t = document.getElementById('thought-text').value.trim();
+      document.getElementById('thought-echo').textContent = t || '«mi pensamiento»';
+    }
+    // Step 6 — populate commitment
+    if (step === 6) {
+      const chips = [...document.querySelectorAll('#action-chips .chip.selected')].map(c => c.textContent);
+      const custom = document.getElementById('action-custom').value.trim();
+      const action = chips.length > 0 ? chips[0] : (custom || '___');
+      document.getElementById('chosen-action').textContent = action;
+    }
+
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    document.getElementById('step-' + step).classList.add('active');
+    currentStep = step;
+    updateProgress(step);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateAlert(val) {
+    const bar = document.getElementById('alert-bar');
+    if (parseInt(val) >= 8) bar.classList.add('show');
+    else bar.classList.remove('show');
+  }
+
+  // Defusion chips
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+  }
+
+  // Action chips (single select)
+  function toggleActionChip(el) {
+    document.querySelectorAll('#action-chips .chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // Reframe
+  function chooseReframe(el, text) {
+    document.querySelectorAll('.reframe-card').forEach(c => c.classList.remove('chosen'));
+    el.classList.add('chosen');
+    selectedReframe = text;
+    document.getElementById('btn4').disabled = false;
+  }
+
+  // Breathing
+  function startBreath() {
+    if (breathTimer) return;
+    breathCycle = 0;
+    runBreathCycle();
+  }
+
+  function runBreathCycle() {
+    if (breathCycle >= 3) {
+      document.getElementById('breath-circle').textContent = '✓';
+      document.getElementById('breath-circle').className = 'breath-circle';
+      document.getElementById('breath-status').textContent = '¡Listo! Tus tres ciclos completados.';
+      document.getElementById('breath-btn').textContent = 'Repetir';
+      breathTimer = null;
+      return;
+    }
+    const circle = document.getElementById('breath-circle');
+    const status = document.getElementById('breath-status');
+
+    // Inhale — 4s
+    circle.className = 'breath-circle inhale';
+    circle.textContent = 'Inhala';
+    status.textContent = 'Inhala... 4 segundos';
+    breathTimer = setTimeout(() => {
+      // Hold — 4s
+      circle.className = 'breath-circle hold';
+      circle.textContent = 'Sostén';
+      status.textContent = 'Sostén... 4 segundos';
+      breathTimer = setTimeout(() => {
+        // Exhale — 6s
+        circle.className = 'breath-circle exhale';
+        circle.textContent = 'Exhala';
+        status.textContent = 'Exhala despacio... 6 segundos';
+        breathTimer = setTimeout(() => {
+          breathCycle++;
+          breathTimer = null;
+          runBreathCycle();
+        }, 6000);
+      }, 4000);
+    }, 4000);
+  }
+
+  // Final screen
+  function showFinal() {
+    // Build summary
+    const thought = document.getElementById('thought-text').value.trim() || '(no escrito)';
+    const defusion = document.getElementById('defusion-text').value.trim() || '(no escrito)';
+    const truth = document.getElementById('truth-text').value.trim() || '(no escrito)';
+    const emotions = [...document.querySelectorAll('#emotion-chips .chip.selected')].map(c => c.textContent).join(', ') || '(ninguna seleccionada)';
+    const actionChip = [...document.querySelectorAll('#action-chips .chip.selected')].map(c => c.textContent)[0] || '';
+    const actionCustom = document.getElementById('action-custom').value.trim();
+    const action = actionChip || actionCustom || '(no definida)';
+    const commit = document.getElementById('commit-range').value;
+
+    const summaryHTML = `
+      <div class="summary-item">
+        <div class="si-label">El pensamiento que observaste</div>
+        <div class="si-value">${thought}</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-label">Emociones debajo</div>
+        <div class="si-value">${emotions}</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-label">La verdad que elegiste recordar</div>
+        <div class="si-value">${truth}</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-label">Perspectiva que elegiste</div>
+        <div class="si-value">${selectedReframe || '(no seleccionada)'}</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-label">Acción que te comprometiste a hacer</div>
+        <div class="si-value">${action}</div>
+      </div>
+      <div class="summary-item">
+        <div class="si-label">Nivel de compromiso</div>
+        <div class="si-value">${commit} / 10</div>
+      </div>
+    `;
+    document.getElementById('summary-items').innerHTML = summaryHTML;
+
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    document.getElementById('step-final').classList.add('active');
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('step-counter').textContent = '¡Completado!';
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      document.getElementById('dot-' + i).className = 'dot done';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function restart() {
+    // Reset all
+    document.getElementById('thought-text').value = '';
+    document.getElementById('defusion-text').value = '';
+    document.getElementById('truth-text').value = '';
+    document.getElementById('action-custom').value = '';
+    document.getElementById('urgency-range').value = 5;
+    document.getElementById('urgency-val').textContent = '5';
+    document.getElementById('commit-range').value = 7;
+    document.getElementById('commit-val').textContent = '7';
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.reframe-card').forEach(c => c.classList.remove('chosen'));
+    document.getElementById('btn4').disabled = true;
+    document.getElementById('alert-bar').classList.remove('show');
+    document.getElementById('breath-circle').textContent = 'Listo';
+    document.getElementById('breath-circle').className = 'breath-circle';
+    document.getElementById('breath-btn').textContent = 'Iniciar respiración';
+    document.getElementById('breath-status').textContent = 'Presiona para comenzar';
+    if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; }
+    breathCycle = 0;
+    selectedReframe = '';
+
+    document.getElementById('step-final').classList.remove('active');
+    currentStep = 1;
+    document.getElementById('step-1').classList.add('active');
+    updateProgress(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Initial progress
+  updateProgress(1);
+</script>
+
+</body>
+</html>
